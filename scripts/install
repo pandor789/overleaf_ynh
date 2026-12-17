@@ -113,11 +113,28 @@ ynh_script_progression "Configuring Texlive..."
 
 if ! ynh_in_ci_tests; then
 
-	"$data_dir/texlive/install-tl" -texdir $data_dir/texlive/2026 -scheme scheme-full --no-interaction
+    # Install complete TeX Live distribution
+    "$data_dir/texlive/install-tl" \
+        -texdir "$data_dir/texlive/2026" \
+        -scheme scheme-full \
+        --no-interaction
 
-	# Needed for the example project to work
-	PATH="$data_dir/texlive/2026/bin/x86_64-linux:$PATH" tlmgr install latexmk
-	
+    # Configure TeX Live environment
+    path_with_texlive="$data_dir/texlive/2026/bin/x86_64-linux:$PATH"
+
+    # Check essential compilation tools
+    PATH="$path_with_texlive" latexmk --version
+    PATH="$path_with_texlive" pdflatex --version
+    PATH="$path_with_texlive" xelatex --version
+    PATH="$path_with_texlive" lualatex --version
+
+    # Check bibliography management
+    PATH="$path_with_texlive" biber --version
+    PATH="$path_with_texlive" bibtex --version
+
+    # Check TeX Live package manager
+    PATH="$path_with_texlive" tlmgr --version
+
 fi
 
 chown -R $app:$app "$data_dir"/texlive
